@@ -1,4 +1,19 @@
-与塔防相关的数据包目前都放在**和mod文件夹平级**的tower_defence文件夹之下。
+与塔防相关的数据包目前都放在**和mod文件夹平级**的tower_defence文件夹之下。<br />数据包文件结构目录如下：
+
+- .minecraft（文件夹，你应该找得到它的位置）
+   - mods（模组文件夹）
+   - saves（地图存档文件夹）
+   - tower_defence（本模组塔防数据包文件夹）
+      - effects（作用组件文件夹）
+      - item_settings（物品设置文件夹）
+      - requirements（放置要求文件夹）
+      - summon_items（召唤物品文件夹）
+      - target_filters（目标过滤器文件夹）
+      - target_finders（锁敌器文件夹）
+      - tower_settings（防御塔设置文件夹）
+
+---
+
 <a name="stcjY"></a>
 # 召唤物品
 本模组支持增加新的召唤物品，不过本质上只是改变了同一个物品（**opentd:summon_tower_item**）的nbt而已，新的召唤物需要在**tower_defence/summon_items**文件夹下增加。
@@ -30,6 +45,9 @@
 | --- | --- |
 | opentd:experience | 经验限制 |
 | opentd:block | 方块限制 |
+| opentd:no | 无限制 |
+| opentd:entity | 实体限制 |
+| opentd:around_entity | 周围实体限制 |
 
 <a name="slv5Q"></a>
 ## 经验限制
@@ -54,13 +72,33 @@
 
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
+| tip | string | 不能放置的提示，可空。 |
 | state | blockstate | 匹配放置方块的blockstate，可空。 |
 | tag | string | 匹配放置方块的tag，可空。 |
 | blocks | string list | 检查放置方块是否属于枚举方块，可空。 |
 
 <a name="UEAQJ"></a>
-## 实体限制（即将到来）
+## 实体限制
 可以放在哪些实体上，~~比如放在矿车、睡莲、花盆上~~。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| tip | string | 不能放置的提示，可空。 |
+| filter | 目标过滤器 | 是否能放在对应实体上。 |
+
+<a name="SpVg8"></a>
+## 周围实体限制
+限制周围实体数量。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| width | double | 搜索宽度。 |
+| height | double | 搜索高度 |
+| min_count | int | 最少数量要求，默认为0。 |
+| max_count | int | 最大数量要求，默认为int最大值。 |
+| tip | string | 不能放置的提示，可空。 |
+| filter | 目标过滤器 | 搜索的是什么实体。 |
+
 <a name="URy5w"></a>
 # 防御塔设置
 防御塔他设置需要在**tower_defence/tower_settings**文件夹下增加。
@@ -82,8 +120,9 @@
 | gen_goal | 生产行为 | 生产/生成行为的相关设置，可空。 |
 | attack_goal | 近战行为 | 近战行为的相关设置，可空。 |
 | instant_setting | 灰烬组件 | 灰烬植物的相关设置，可空。 |
-| hurt_settings | 目标作用 list | 受到伤害的相关设置，默认无。 |
-| die_settings | 目标作用 list | 死亡时的相关设置，默认无。 |
+| constant_settings | 持续作用组件 list | 持续作用的相关设置，默认无。 |
+| hurt_settings | 目标作用设置 list | 受到伤害的相关设置，默认无。 |
+| die_settings | 目标作用设置 list | 死亡时的相关设置，默认无。 |
 
 <a name="odsL2"></a>
 ### 植物设置
@@ -91,6 +130,8 @@
 | --- | --- | --- |
 | extra_nbt | nbt | 给植物实体附加额外的nbt，默认无。 |
 | grow_setting | 生长设置 | 植物生长设置，默认不成长。 |
+| id | string | 植物的id标识。 |
+| max_exist_tick | int | 植物存在时间，为0表示一直存在，默认为0。 |
 | change_direction | bool | 植物是否可以改变朝向，默认true。 |
 | pushable | bool | 植物是否会被推动，默认false。 |
 | render_setting | 渲染设置 | 植物渲染相关设置。 |
@@ -109,6 +150,7 @@ public int getMaxAge() {
 | scales | float list | 每个阶段植物的缩放比例，包括碰撞体。 |
 | grow_durations | int list | 植物每个阶段成长需要多长时间。 |
 | grow_sound | string | 每次生长的音效，可空。 |
+| grow_effects | {作用组件，int} list | {"effect": xxx, "age": xxx} 作用组件以及作用于哪个阶段 |
 
 <a name="nVzkd"></a>
 ### 渲染设置
@@ -125,8 +167,10 @@ public int getMaxAge() {
 ### 锁敌设置
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
-| priority | int | 此锁敌AI的优先级。 |
+| priority | int | 此锁敌AI的优先级，值越低优先级越高。 |
 | chance | float | 每tick的搜索频率，范围[0, 1]。 |
+| closest | bool | 选取最近的实体或随机选择，默认true。 |
+| refresh_cd | int | 找到目标后，多久更新一次，默认1000。 |
 | target_finder | 锁敌器 | 锁敌方式。 |
 
 锁敌器需要在**tower_defence/target_finders**文件夹下增加，锁敌器有以下几种：
@@ -241,30 +285,29 @@ public int getMaxAge() {
 | effects | 作用组件 list | 近战对目标造成的作用，默认为空。 |
 
 <a name="d2APS"></a>
-### 灰烬组件
-灰烬组件需要配合植物的生长设置来使用，植物生长到final_age阶段时会自爆，并对周围环境产生一定的作用。
+### 距离灰烬组件
+灰烬组件需要配合植物的生长设置来使用，植物生长到某个阶段时会自爆（触发相应作用组件）。
 
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
-| need_close | bool | 是否需要敌人靠近才会自爆，默认为false。 |
 | close_range | double | 敌人需要靠近多少距离才会自爆，默认为3。 |
-| final_age | int | 自爆的成长阶段，默认为2，最少为2。 |
+| instant_tick | int | 自爆的倒计时，会触发instant动画，默认30。 |
 | target_filter | 目标过滤器 | 对目标进行过滤，满足时才会自爆。 |
 | instant_sound | string | 自爆时的音效，可空。 |
 | effects | 作用组件 list | 决定对合格的目标进行哪些作用，默认为空。 |
 
 <a name="oKyJw"></a>
-### 持续作用组件
+### 持续作用设置
 持续作用组件会定时持续对周围造成影响。
 
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | cd | int | 每次作用的间隔，最少为1。 |
-| target_finder | 锁敌设置 | 对哪些目标造成作用。 |
-| effects | 目标作用组件 list | 决定对合格的目标进行哪些作用，默认为空。 |
+| target_finder | 锁敌器 | 对哪些目标造成作用。 |
+| effect_settings | 目标作用设置 list | 决定对合格的目标进行哪些作用，默认为空。 |
 
 <a name="zEbMH"></a>
-### 目标作用
+### 目标作用设置
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | filter | 目标过滤器 | 对目标进行筛选，决定是否进行作用。 |
@@ -272,6 +315,15 @@ public int getMaxAge() {
 
 <a name="ez9B1"></a>
 ### 粒子组件
+is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间，速度同理。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| particle_type | string | 粒子效果的ID。 |
+| amount | int | 生成粒子效果的数量，默认为1。 |
+| is_random | bool | 位置和速度是否随机，默认为true。 |
+| offset | vec3 | 位置偏移，默认不偏移。 |
+| speed | vec3 | 粒子的速度，默认速度为0。 |
 
 <a name="RcJX5"></a>
 # 目标过滤器
@@ -283,6 +335,10 @@ public int getMaxAge() {
 | opentd:or | 或过滤 |
 | opentd:types | 枚举过滤 |
 | opentd:and | 与过滤 |
+| opentd:not | 非过滤 |
+| opentd:true | 真过滤（不过滤） |
+| opentd:entity_predicate | 实体预测过滤 |
+| opentd:class | 类过滤 |
 
 <a name="ijWXm"></a>
 ## 标签过滤
@@ -316,6 +372,43 @@ public int getMaxAge() {
 | --- | --- | --- |
 | filters | 过滤器 list | 过滤器数组。 |
 
+<a name="T3dzn"></a>
+## 非过滤
+过滤结果取反。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| filter | 过滤器 | 一个过滤器。 |
+
+<a name="lDnT8"></a>
+## 实体预测过滤
+复用原版进度中对实体预测的格式，实体预测组件格式见[wiki](https://minecraft.fandom.com/wiki/Advancement/Conditions/entity)或[中文wiki](https://minecraft.fandom.com/zh/wiki/%E8%BF%9B%E5%BA%A6/%E6%9D%A1%E4%BB%B6/%E5%AE%9E%E4%BD%93)。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| owner_predicate | 实体预测组件 | 对自身的预测组件，默认不过滤。 |
+| target_predicate | 实体预测组件 | 对目标的预测组件，默认不过滤。 |
+
+<a name="VAZ5D"></a>
+## 类过滤
+根据代码继承关系来过滤。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| class | string | 一个类的标识，继承此类的实体不被过滤。 |
+
+标识如下：
+
+| 类型 | 描述 |
+| --- | --- |
+| opentd:living | 生物 |
+| opentd:player | 玩家 |
+| opentd:villager | 村民 |
+| opentd:enemy | 怪物 |
+| opentd:raider | 袭击者 |
+| opentd:animal | 动物（不包括水生） |
+| opentd:water_animal | 水生动物 |
+
 <a name="GmqeK"></a>
 # 作用组件
 效果组件一般用于子弹撞击、受到伤害、死亡时对目标进行的作用。<br />效果组件需要在**tower_defence/effects**文件夹下增加，效果组件有以下几种：
@@ -327,11 +420,15 @@ public int getMaxAge() {
 | opentd:potion | 药水效果 |
 | opentd:explosion | 原版爆炸 |
 | opentd:attract | 嘲讽 |
+| opentd:random | 随机 |
+| opentd:summon | 召唤 |
+| opentd:nbt | NBT |
 
 <a name="thiJb"></a>
 ## 伤害
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
+| ignore_immune_tick | bool | 取消无敌帧，默认为false。 |
 | amount | float | 对目标造成的伤害，默认为0。 |
 
 <a name="Nl1SX"></a>
@@ -370,8 +467,39 @@ public int getMaxAge() {
 
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
+| target_filter | 目标过滤器 | 决定目标能否被嘲讽，默认一定可转移。 |
 | attract_filter | 目标过滤器 | 决定目标的目标能否被转移，可选，默认一定可转移。 |
 
 <a name="b6jWF"></a>
-## 召唤（即将到来）
-在目标实体位置召唤一个实体。
+## 召唤
+在目标实体位置召唤若干实体。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| count | int | 召唤实体的数量，默认为1。 |
+| radius | int | 召唤半径，默认为1。 |
+| self | bool | 以自己为半径，还是以目标，默认为true。 |
+| enable_default_spawn | bool | 是否运行默认生成附近，默认为true。 |
+| entity_type | string | 实体类型。 |
+| nbt | nbt | 追加NBT，默认为空。 |
+
+<a name="XiQzM"></a>
+## 随机
+若干个带权重的作用，随机进行若干次抽取，抽到的作用产生效果。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| total_weight | int | 总随机权重，默认为0（0代表不会有空的结果）。 |
+| effect_times | int | 随机抽取的次数，默认为1。 |
+| different | bool | 是否要求抽到不同的作用，默认为true。 |
+| effects | {作用组件，int} list | {"effect" : xxx, "weight": xxx} 作用组件以及它的权重。 |
+
+<a name="FEz5U"></a>
+## NBT
+更改实体NBT，可以实现燃烧等效果。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| self | bool | 对自己还是目标进行更改，默认为false。 |
+| nbt | nbt | 更改NBT。 |
+
