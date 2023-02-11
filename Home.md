@@ -48,6 +48,7 @@
 | opentd:no | 无限制 |
 | opentd:entity | 实体限制 |
 | opentd:around_entity | 周围实体限制 |
+| opentd:inventory | 背包限制 |
 
 <a name="slv5Q"></a>
 ## 经验限制
@@ -64,8 +65,14 @@
 ## 阳光限制（联动，即将到来）
 使用时需要有一定的阳光数，并消耗若干阳光。
 <a name="h5uVl"></a>
-## 物品限制（即将到来）
+## 背包限制
 需要消耗玩家背包中的若干数量的物品才能使用。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| own_items | ItemStack list | 背包中需要有的物品。 |
+| consume_items | ItemStack list | 放置需要消耗的物品。 |
+
 <a name="ljV5W"></a>
 ## 方块限制
 不能放在某些方块上，对方块进行筛选，~~比如很多植物要放在草方块上~~。
@@ -108,6 +115,7 @@
 | opentd:pvz_plant | 植物大战僵尸中的植物 |
 | 即将到来 |  |
 
+
 <a name="ytYdp"></a>
 ## 植物
 植物的动画默认为idle，休息时为rest。
@@ -116,13 +124,14 @@
 | --- | --- | --- |
 | plant_setting | 植物设置 | 植物实体的相关设置。 |
 | target_settings | 锁敌设置 list | 锁敌行为的相关设置，默认无。 |
+| movement_setting | 移动设置 | 移动相关设置，可空。 |
 | shoot_goal | 射击行为 | 射击/投掷行为的相关设置，可空。 |
 | gen_goal | 生产行为 | 生产/生成行为的相关设置，可空。 |
 | attack_goal | 近战行为 | 近战行为的相关设置，可空。 |
 | instant_setting | 灰烬组件 | 灰烬植物的相关设置，可空。 |
 | constant_settings | 持续作用组件 list | 持续作用的相关设置，默认无。 |
-| hurt_settings | 目标作用设置 list | 受到伤害的相关设置，默认无。 |
-| die_settings | 目标作用设置 list | 死亡时的相关设置，默认无。 |
+| hurt_effect | 作用组件 | 受到伤害的相关设置，可空。 |
+| die_effect | 作用组件 | 死亡时的相关设置，可空。 |
 
 <a name="odsL2"></a>
 ### 植物设置
@@ -173,6 +182,8 @@ public int getMaxAge() {
 | refresh_cd | int | 找到目标后，多久更新一次，默认1000。 |
 | target_finder | 锁敌器 | 锁敌方式。 |
 
+<a name="LX0mx"></a>
+#### 锁敌器
 锁敌器需要在**tower_defence/target_finders**文件夹下增加，锁敌器有以下几种：
 
 | 类型 | 描述 |
@@ -180,8 +191,8 @@ public int getMaxAge() {
 | opentd:range | 范围锁敌 |
 | opentd:line | 直线锁敌 |
 
-<a name="woL8Q"></a>
-#### 范围锁敌
+<a name="mifDq"></a>
+##### 范围锁敌
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | check_sight | bool | 是否需要视野，默认为true。 |
@@ -189,14 +200,25 @@ public int getMaxAge() {
 | height | float | 锁敌高度。 |
 | target_filter | 目标过滤器 | 目标过滤，筛选符合条件的目标。 |
 
-<a name="ytfuz"></a>
-#### 直线锁敌
+<a name="L75Oj"></a>
+##### 直线锁敌
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | horizontal_degree | float | 水平面逆时针偏移角度，默认为0。 |
 | vertical_degree | float | 垂直面向上偏移角度，默认为0。 |
 | length | float | 直线搜索长度。 |
 | target_filter | 目标过滤器 | 目标过滤，筛选符合条件的目标。 |
+
+<a name="jhXsP"></a>
+### 移动设置
+拥有此行为的植物，其动画需包含move。<br />有移动设置的植物，一定是可以转向的。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| can_random_move | bool | 没目标是会随机移动，默认为true。 |
+| speed_modifier | double | 速度的倍率，默认为1。 |
+| backward_percent | double | 距离小于锁敌范围的多少比例时会后退，默认为0.3，范围[0, 1]。 |
+| upward_percent | double | 距离大于锁敌范围的多少比例时会前进，默认为0.7，范围[0, 1]。 |
 
 <a name="ZXnRX"></a>
 ### 射击行为
@@ -223,14 +245,14 @@ public int getMaxAge() {
 | vertical_angle_limit | double | 垂直角度限制，默认为0。 |
 | horizontal_angle_limit | double | 水平角度限制，默认为0。 |
 | pult_height | double | 投掷最大高度，默认为10。 |
-| bullet_settings | 子弹设置 | 此次射击的子弹的设置。 |
+| bullet_setting | 子弹设置 | 此次射击的子弹的设置。 |
 
 <a name="peQHP"></a>
 #### 子弹设置
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | target_filter | 目标过滤器 | 选择可碰撞的目标。 |
-| effects | 效果 list | 碰撞到实体或方块后的效果。 |
+| effect | 效果 list | 碰撞到实体或方块后的效果。 |
 | bullet_speed | float | 子弹的速度，默认为0.15。 |
 | max_hit_count | int | 子弹的撞击实体次数，默认为1。 |
 | max_exist_tick | int | 子弹的生存时间，多少tick后会消失，默认为50。 |
@@ -282,7 +304,7 @@ public int getMaxAge() {
 | need_rest | bool | 等待时是否播放休息动画，默认为false。 |
 | distance | double | 目标在距离之内才会触发近战行为，默认为3。 |
 | attack_sound | string | 近战的音效，可选。 |
-| effects | 作用组件 list | 近战对目标造成的作用，默认为空。 |
+| effect | 作用组件 | 近战对目标造成的作用，默认为空。 |
 
 <a name="d2APS"></a>
 ### 距离灰烬组件
@@ -294,7 +316,7 @@ public int getMaxAge() {
 | instant_tick | int | 自爆的倒计时，会触发instant动画，默认30。 |
 | target_filter | 目标过滤器 | 对目标进行过滤，满足时才会自爆。 |
 | instant_sound | string | 自爆时的音效，可空。 |
-| effects | 作用组件 list | 决定对合格的目标进行哪些作用，默认为空。 |
+| effect | 作用组件 | 决定对合格的目标进行哪些作用，默认为空。 |
 
 <a name="oKyJw"></a>
 ### 持续作用设置
@@ -304,14 +326,7 @@ public int getMaxAge() {
 | --- | --- | --- |
 | cd | int | 每次作用的间隔，最少为1。 |
 | target_finder | 锁敌器 | 对哪些目标造成作用。 |
-| effect_settings | 目标作用设置 list | 决定对合格的目标进行哪些作用，默认为空。 |
-
-<a name="zEbMH"></a>
-### 目标作用设置
-| 字段 | 类型 | 描述 |
-| --- | --- | --- |
-| filter | 目标过滤器 | 对目标进行筛选，决定是否进行作用。 |
-| effects | 作用组件 list | 决定对合格的目标进行哪些作用，默认为空。 |
+| effect | 作用组件 | 决定对合格的目标进行的作用。 |
 
 <a name="ez9B1"></a>
 ### 粒子组件
@@ -339,6 +354,8 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | opentd:true | 真过滤（不过滤） |
 | opentd:entity_predicate | 实体预测过滤 |
 | opentd:class | 类过滤 |
+| opentd:nbt | NBT过滤 |
+| opentd:event | 事件过滤 |
 
 <a name="ijWXm"></a>
 ## 标签过滤
@@ -381,7 +398,7 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | filter | 过滤器 | 一个过滤器。 |
 
 <a name="lDnT8"></a>
-## 实体预测过滤
+## 实体预测过滤【bug，不建议使用】
 复用原版进度中对实体预测的格式，实体预测组件格式见[wiki](https://minecraft.fandom.com/wiki/Advancement/Conditions/entity)或[中文wiki](https://minecraft.fandom.com/zh/wiki/%E8%BF%9B%E5%BA%A6/%E6%9D%A1%E4%BB%B6/%E5%AE%9E%E4%BD%93)。
 
 | 字段 | 类型 | 描述 |
@@ -409,6 +426,23 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | opentd:animal | 动物（不包括水生） |
 | opentd:water_animal | 水生动物 |
 
+<a name="gc10L"></a>
+## NBT过滤
+实体预测组件的替补选项。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| self_nbt | nbt | 对自身的NBT比较，默认不过滤。 |
+| target_nbt | nbt | 对目标的NBT比较，默认不过滤。 |
+
+<a name="BvR9V"></a>
+## 事件过滤（kubejs联动）
+此过滤会触发targetFilter事件，详见kubejs章节。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| id | string | 事件标识 |
+
 <a name="GmqeK"></a>
 # 作用组件
 效果组件一般用于子弹撞击、受到伤害、死亡时对目标进行的作用。<br />效果组件需要在**tower_defence/effects**文件夹下增加，效果组件有以下几种：
@@ -420,9 +454,15 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | opentd:potion | 药水效果 |
 | opentd:explosion | 原版爆炸 |
 | opentd:attract | 嘲讽 |
-| opentd:random | 随机 |
+| opentd:random | 随机作用 |
 | opentd:summon | 召唤 |
-| opentd:nbt | NBT |
+| opentd:nbt | NBT作用 |
+| opentd:function | 函数作用 |
+| opentd:kb | 击退 |
+| opentd:list | 列表 |
+| opentd:filter | 过滤 |
+| opentd:effect | 音效粒子 |
+| opentd:event | 事件作用 |
 
 <a name="thiJb"></a>
 ## 伤害
@@ -430,6 +470,7 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | --- | --- | --- |
 | ignore_immune_tick | bool | 取消无敌帧，默认为false。 |
 | amount | float | 对目标造成的伤害，默认为0。 |
+| kb_strength | float | 击退强度，默认为0（无击退）。 |
 
 <a name="Nl1SX"></a>
 ## 溅射作用
@@ -439,7 +480,7 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | height | double | 垂直面上溅射高度，默认为1。 |
 | is_circle | bool | 水平面上范围是圆，否则是正方形，默认为true。 |
 | filter | 目标过滤器 | 筛选有效的实体。 |
-| effects | 作用组件 list | 对范围内的实体造成作用，默认为空。 |
+| effect | 作用组件 | 对范围内的实体造成作用，默认为空。 |
 
 <a name="TdKkh"></a>
 ## 药水效果
@@ -484,7 +525,7 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | nbt | nbt | 追加NBT，默认为空。 |
 
 <a name="XiQzM"></a>
-## 随机
+## 随机作用
 若干个带权重的作用，随机进行若干次抽取，抽到的作用产生效果。
 
 | 字段 | 类型 | 描述 |
@@ -495,11 +536,65 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | effects | {作用组件，int} list | {"effect" : xxx, "weight": xxx} 作用组件以及它的权重。 |
 
 <a name="FEz5U"></a>
-## NBT
+## NBT作用
 更改实体NBT，可以实现燃烧等效果。
 
 | 字段 | 类型 | 描述 |
 | --- | --- | --- |
 | self | bool | 对自己还是目标进行更改，默认为false。 |
 | nbt | nbt | 更改NBT。 |
+
+<a name="L5e5f"></a>
+## 函数作用
+原版函数的作用。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| self | bool | 对自己还是目标进行更改，默认为false。 |
+| function | string | 函数路径。 |
+
+<a name="Dk9gs"></a>
+## 击退
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| self | bool | 对自己还是目标进行更改，默认为false。 |
+| horizontal_only | bool | 是否是水平面的击退，不考虑y轴，默认为false。 |
+| kb_strength | float | 击退力度，默认为0.4。 |
+| affect_percent | float | 改变比例（保持原速度的程度），默认为0.5，范围[0, 1]。 |
+| extra_speed | vec3 | 额外附加的速度，默认为不附加。 |
+
+<a name="T9Wn7"></a>
+## 列表
+扩展作用组件的数目。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| effects | 作用组件 list | 同时作用多个。 |
+
+<a name="TosLt"></a>
+## 过滤
+只对目标实体进行过滤。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| filter | bool | 对自己还是目标进行更改，默认为false。 |
+| effect | 作用组件 list | 过滤后生效。 |
+
+<a name="sKp9k"></a>
+## 音效粒子
+~~花里胡哨。~~
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| self | bool | 对自己还是目标的效果，默认为true。 |
+| particle_settings | 粒子组件 list | 播放的粒子效果。 |
+| sound | string | 播放的音效，可空。 |
+
+<a name="cA46C"></a>
+## 事件作用（kubejs联动）
+此组件会触发entityEffect事件，详见kubejs章节。
+
+| 字段 | 类型 | 描述 |
+| --- | --- | --- |
+| id | string | 事件标识 |
 
