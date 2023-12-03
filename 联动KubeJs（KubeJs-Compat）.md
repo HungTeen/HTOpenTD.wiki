@@ -68,6 +68,7 @@
 | setCurrentAnimation | String | void | 设置防御塔当前播放的动画。 |
 | updateTowerComponent | CompoundTag | void | 通过NBT更新防御塔的设置。 |
 | setTarget | LivingEntity | void | 设置防御塔的攻击目标。 |
+| setIgnoreWorkAnimation | bool | void | 设置防御塔是否屏蔽工作动画。【1.2.2+】 |
 
 ### 植物英雄
 | 方法 | 参数 | 返回值 | 描述 |
