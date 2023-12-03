@@ -144,6 +144,7 @@
 | can_ride_in_water | bool | 在水下能不能保持骑乘，默认为false。 |
 | custom_death | bool | 是否采用原版的死亡动画，默认true。 |
 | death_duration | int | 不采用原版时的死亡动画持续时间，默认为0。 |
+| persistent | bool | 实体是否能防止自然消失，默认为false。【1.2.2+】 |
 
 ## 植物
 | 字段 | 类型 | 描述 |
@@ -226,7 +227,8 @@ public int getMaxAge() {
 | scale | float | 植物模型的初始缩放比例，默认为1。 |
 | model | string | 植物模型的路径，如opentd:geo/xxxxx.geo.json |
 | texture | string | 植物材质的路径，如opentd:textures/entity/xxxxx.png |
-| animaton | string | 植物动画的路径，如opentd:animations/xxxxx.animation.json |
+| animation | string | 植物动画的路径，如opentd:animations/xxxxx.animation.json |
+| translucent | bool | 实体渲染是否可以支持半透明贴图，默认为false。【1.2.2+】 |
 
 ### 锁敌设置
 | 字段 | 类型 | 描述 |
@@ -664,6 +666,8 @@ is_random如果为true，偏移若为x，那么最终偏移会在[-x, x]之间�
 | --- | --- | --- |
 | count | int | 召唤实体的数量，默认为1。 |
 | radius | int | 召唤半径，默认为1。 |
+| max_height_offset | int | 生成高度偏移，默认为空。为空时默认生成在地表。【1.2.2+】 |
+| tries | int | 生成尝试次数，默认为16。【1.2.2+】 |
 | self | bool | 以自己为半径，还是以目标，默认为true。 |
 | enable_default_spawn | bool | 是否运行默认生成附近，默认为true。 |
 | entity_type | string | 实体类型。 |
