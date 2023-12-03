@@ -1,6 +1,6 @@
 [[Home]]
 
 ## 1.19.2
- * [[Summon and Tower|Summon and Tower]]
+ * [[召唤卡&防御塔（Summon and Tower）|Summon and Tower]]
  * [[联动KubeJs（KubeJs Compat）|KubeJs Compat]]
 
